@@ -1,0 +1,100 @@
+# Maintainer: David Runge <dvzrv@archlinux.org>
+# Maintainer: Caleb Maclennan <caleb@alerque.com>
+# Maintainer: Leonidas Spyropoulos <artafinde@archlinux.org>
+# Maintainer: Daniel M. Capella <polyzen@archlinux.org>
+
+# ALARM: Kevin Mihelich <kevin@archlinuxarm.org>
+#  - export lighter build settings for ARMv7
+
+pkgbase=ruff
+pkgname=("$pkgbase" "python-$pkgbase")
+pkgver=0.17.6
+pkgrel=1
+pkgdesc='An extremely fast Python linter, written in Rust'
+arch=(x86_64)
+url=https://github.com/astral-sh/$pkgbase
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+)
+makedepends=(
+  cargo
+  git
+  maturin
+  python-installer
+)
+source=("git+$url.git#tag=$pkgver")
+sha512sums=('cd002a90cf122e19ff28e868b4c4d874b4d3791abe6fab6aac2bd67b9af8b4d59d2e5f8423fc91cc9cee3a96ee42318e9b88453d62426a7c1c916606d5722bef')
+b2sums=('890077a3d0e563a19759e4ebb051ac90572cc902877f85485b4680164975dd2a19285a1ed936756c3c1e76f2e60cbab12609751f856c29b1e45f9b4712d00cf4')
+
+_srcenv() {
+  cd "$pkgbase"
+  if [[ $CARCH == "armv7h" ]]; then
+    export CARGO_HOME="$srcdir"
+    export CARGO_PROFILE_RELEASE_DEBUG=0
+    export CARGO_PROFILE_RELEASE_STRIP=false
+    export CARGO_PROFILE_RELEASE_LTO=false
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+    export CARGO_PROFILE_RELEASE_OPT_LEVEL=1
+  else
+    export CARGO_PROFILE_RELEASE_DEBUG=2
+    export CARGO_PROFILE_RELEASE_STRIP=false
+    export CARGO_PROFILE_RELEASE_LTO=thin
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+    export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+    CFLAGS+=' -ffat-lto-objects'
+  fi
+}
+
+prepare() {
+  cd $pkgbase
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  local target=$(rustc --print host-tuple)
+  local target_binary=target/$target/release/$pkgbase
+
+  # https://github.com/gnzlbg/jemallocator/issues/170
+  [[ $CARCH == "aarch64" ]] && export JEMALLOC_SYS_WITH_LG_PAGE=16
+
+  _srcenv
+  maturin build --locked --release --all-features --target "$target" --strip
+
+  for completion in bash elvish fish nushell zsh; do
+    $target_binary generate-shell-completion $completion > $completion-completions
+  done
+}
+
+check() {
+  _srcenv
+  cargo test -p ruff --frozen --all-features -- --skip display_default_settings
+}
+
+_package_common() {
+  install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+  install -Dm0644 -t "$pkgdir/usr/share/doc/$pkgname/" README.md
+}
+
+package_ruff() {
+  cd $pkgbase
+  _package_common
+  install -Dm0755 -t "$pkgdir/usr/bin/" "target/$(rustc --print host-tuple)/release/ruff"
+  install -Dm0644 bash-completions "$pkgdir/usr/share/bash-completion/completions/$pkgbase"
+  install -Dm0644 elvish-completions "$pkgdir/usr/share/elvish/lib/$pkgbase.elv"
+  install -Dm0644 fish-completions "$pkgdir/usr/share/fish/vendor_completions.d/$pkgbase.fish"
+  install -Dm0644 nushell-completions "$pkgdir/usr/share/nushell/vendor/autoload/$pkgbase.nu"
+  install -Dm0644 zsh-completions "$pkgdir/usr/share/zsh/site-functions/_$pkgbase"
+}
+
+package_python-ruff() {
+  depends=(python "$pkgbase")
+
+  cd $pkgbase
+  _package_common
+  python -m installer -d "$pkgdir" target/wheels/*.whl
+
+  cd "$pkgdir"
+  rm -r usr/bin
+}

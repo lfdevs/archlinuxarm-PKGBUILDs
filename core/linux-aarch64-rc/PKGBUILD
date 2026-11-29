@@ -4,38 +4,39 @@
 
 buildarch=8
 
-_rcver=7.3
-_rcrel=7
+_rcver=7.4
+_rcrel=4
 
 pkgbase=linux-aarch64-rc
 _srcname=linux-${_rcver}-rc${_rcrel}
 _kernelname=${pkgbase#linux}
 _desc="AArch64 multi-platform (release candidate)"
 pkgver=${_rcver}.rc${_rcrel}
-pkgrel=1
+pkgrel=2
 arch=('aarch64')
 url="http://www.kernel.org/"
 license=('GPL-2.0-only')
-makedepends=('xmlto' 'docbook-xsl' 'kmod' 'inetutils' 'bc' 'git' 'uboot-tools' 'vboot-utils' 'dtc' 'python')
+makedepends=('xmlto' 'docbook-xsl' 'kmod' 'inetutils' 'bc' 'git' 'uboot-tools'
+  'vboot-utils' 'dtc' 'python' 'rust' 'rust-src' 'rust-bindgen')
 options=('!strip')
 source=("https://git.kernel.org/torvalds/t/${_srcname}.tar.gz"
         '0001-net-smsc95xx-Allow-mac-address-to-be-set-as-a-parame.patch'
         '0002-arm64-dts-rockchip-disable-pwm0-on-rk3399-firefly.patch'
         '0003-pps-Compatibility-hack-should-be-X86-specific.patch'
-        '0004-serial-amba-pl011-add-arm-pl011-axi-binding-for-RP1.patch'
-        '0005-arm64-dts-rpi5-add-RP1-UART0-GPIO14-15-console.patch'
+        '0004-serial-amba-pl011-add-arm-pl011-axi-platform-binding.patch'
+        '0005-arm64-dts-rpi5-add-RP1-UART0-GPIO14-15-serial-consol.patch'
         'config'
         'generate_chromebook_its.sh'
         'kernel.keyblock'
         'kernel_data_key.vbprivk'
         'linux.preset')
-md5sums=('3f42cda513f861fd5daeaa1c0f779473'
-         '14112d29b9611b73ab016bf2fc9f886d'
-         '0c66f44d524a153e3942336e3c111f37'
-         '12a1168c86d93d1096069f1cbaece6c2'
-         'a9bcf91cab44e1193240a43189a9313f'
-         '24c403d3738a418a67b8c0e7659380aa'
-         '95261d0e026bb038cb202ea009a778fa'
+md5sums=('06470a16354311f63a4b6ef446d86aae'
+         '6ac03d0ce5843c3c1a4f8302a13cefae'
+         '9f709c95f7db274046d453cfb5659a53'
+         'ff59b5a8ad2084a74760daaf331d62e6'
+         'c1d51e2ee35077001ce46e50ffc71b02'
+         '149c9406ba919b11b07c084217ae04f5'
+         '2ceafa08c3822a4bac6644be56967707'
          '7c97cf141750ad810235b1ad06eb9f75'
          '61c5ff73c136ed07a7aadbf58db3d96a'
          '584777ae88bce2c5659960151b64c7d8'
@@ -52,41 +53,10 @@ prepare() {
   git apply ../0001-net-smsc95xx-Allow-mac-address-to-be-set-as-a-parame.patch
   git apply ../0002-arm64-dts-rockchip-disable-pwm0-on-rk3399-firefly.patch
   git apply ../0003-pps-Compatibility-hack-should-be-X86-specific.patch
-  git apply ../0004-serial-amba-pl011-add-arm-pl011-axi-binding-for-RP1.patch
-  git apply ../0005-arm64-dts-rpi5-add-RP1-UART0-GPIO14-15-console.patch
+  git apply ../0004-serial-amba-pl011-add-arm-pl011-axi-platform-binding.patch
+  git apply ../0005-arm64-dts-rpi5-add-RP1-UART0-GPIO14-15-serial-consol.patch
 
   cat "${srcdir}/config" > ./.config
-  
-  # base has iproute2 which pulls in iptables so this is needed
-  # until the swtich to iptables-nft
-  # see: https://archlinuxarm.org/forum/viewtopic.php?f=15&t=17296
-  scripts/config --enable CONFIG_NETFILTER_XTABLES_LEGACY
-  scripts/config --module CONFIG_IP_NF_IPTABLES_LEGACY
-  scripts/config --module CONFIG_IP_NF_FILTER
-  scripts/config --module CONFIG_IP_NF_NAT
-  scripts/config --module CONFIG_IP_NF_TARGET_MASQUERADE
-  scripts/config --module CONFIG_IP_NF_TARGET_NETMAP
-  scripts/config --module CONFIG_IP_NF_TARGET_REDIRECT
-  scripts/config --module CONFIG_IP_NF_MANGLE
-  scripts/config --module CONFIG_IP_NF_TARGET_TTL
-  scripts/config --module CONFIG_IP_NF_RAW
-  scripts/config --module CONFIG_IP_NF_SECURITY
-  scripts/config --module CONFIG_IP_NF_ARPTABLES
-  scripts/config --module CONFIG_IP_NF_ARPFILTER
-  scripts/config --module CONFIG_IP6_NF_IPTABLES_LEGACY
-  scripts/config --module CONFIG_IP6_NF_TARGET_HL
-  scripts/config --module CONFIG_IP6_NF_FILTER
-  scripts/config --module CONFIG_IP6_NF_MANGLE
-  scripts/config --module CONFIG_IP6_NF_RAW
-  scripts/config --module CONFIG_IP6_NF_SECURITY
-  scripts/config --module CONFIG_IP6_NF_NAT
-  scripts/config --module CONFIG_IP6_NF_TARGET_MASQUERADE
-  scripts/config --module CONFIG_NETFILTER_XT_TARGET_NOTRACK
-  scripts/config --module CONFIG_NETFILTER_XT_TARGET_TRACE
-  scripts/config --module CONFIG_BRIDGE_NF_EBTABLES_LEGACY
-  scripts/config --module CONFIG_BRIDGE_EBT_BROUTE
-  scripts/config --module CONFIG_BRIDGE_EBT_T_FILTER
-  scripts/config --module CONFIG_BRIDGE_EBT_T_NAT
 }
 
 build() {

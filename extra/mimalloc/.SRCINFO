@@ -1,6 +1,6 @@
 pkgbase = mimalloc
 	pkgdesc = General-purpose allocator with excellent performance characteristics
-	pkgver = 3.5.4
+	pkgver = 3.7.1
 	pkgrel = 1
 	url = https://github.com/microsoft/mimalloc
 	arch = x86_64
@@ -10,8 +10,8 @@ pkgbase = mimalloc
 	makedepends = ninja
 	depends = glibc
 	options = staticlibs
-	source = mimalloc::git+https://github.com/microsoft/mimalloc#tag=v3.5.4
-	sha512sums = 328c276f3677c8e8ddc5fd40743c3db9ead990efa7948d540164e30e417f1a481099e196e6d663a6e5e463824e2d908673c6e70b8678e968105de6a3a2b8c93d
-	b2sums = 99251051b0e3ecc1af7e8bddc1fb05b19164e16486d24b254b9d98b52a9a111f41d4310cb95223291fc881ca383c7df655af1461771c93aaf9d25de074b8fba5
+	source = mimalloc::git+https://github.com/microsoft/mimalloc#tag=v3.7.1
+	sha512sums = 9f2367c77ec256889ae5eb0347ed7b1297a3906151cf6780f7cd5ca45af6bd1d586914ef8472f904b95dc6027cbd4c379fb362d8d05db8d53f549878ea4bcb6d
+	b2sums = 559846c1526f168ab13ab8b1aebbe47338d64f51b4d97436cd3f6b21a1b6757aa339d515e24a7a46caa714f07be416ce2d6385c195556617683076239897adca
 
 pkgname = mimalloc
