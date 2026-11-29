@@ -1,7 +1,7 @@
 # Maintainer: Kevin Mihelich <kevin@archlinuxarm.org>
 
 pkgname=pacman-mirrorlist
-pkgver=20260411
+pkgver=20261124
 pkgrel=2
 pkgdesc="Arch Linux ARM mirror list for use by pacman"
 arch=('any')
@@ -9,7 +9,7 @@ url="https://www.archlinuxarm.org/about/mirrors"
 license=('GPL')
 backup=(etc/pacman.d/mirrorlist)
 source=(mirrorlist)
-md5sums=('5b5140fcc48b74748235e47901c552bf')
+md5sums=('a34274a50b7d844bb6f6ec54a2bc920b')
 
 package() {
   mkdir -p $pkgdir/etc/pacman.d

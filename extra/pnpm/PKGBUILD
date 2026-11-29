@@ -9,13 +9,13 @@ buildarch=8
 highmem=1
 
 pkgname=pnpm
-pkgver=12.17.0
+pkgver=12.23.0
 pkgrel=1
 pkgdesc='Fast, disk space efficient package manager'
 arch=(x86_64)
 url=https://pnpm.io
 license=(MIT)
-depends=(sh glibc libgcc sqlite)
+depends=(sh glibc libgcc sqlite zstd)
 depends_aarch64=(libatomic)
 makedepends=(cargo git mold npm)
 source=(
@@ -23,7 +23,7 @@ source=(
   pnpm.sh
   pnpm.fish
 )
-b2sums=('77a433a4ed05d1a17aa50f5b7418079a72856779750d160a15f7624c07afb06937281067df01c272f897359a46213ff0353b72f74890a045712d021be67f64c1'
+b2sums=('42b833800c0a3880b6a52781037f8d292a57da24e2abf331425894bcd7628d8f74fb39c166137097300923c42b3e901d7f6e7c5425ada94bb25fcd12909bb61d'
         'f0b7eb8016921175423dc33b7bf2f47a0f79d64fa5870630ed6b423576b3ea16d5021d153f125592e36d3b179d2a6105388dcb741a0503fb7d93c50a795262e8'
         '40bf9fbad001022f2930ae4fdd9946eb3230954a011d1e7bcf86ca7efb839c001204cd342a380c9b965a9f6800d6c1fa4fdbcd116a1d9a251ea6cd1ce7c988b3')
 validpgpkeys=(7B74D1299568B586BA9962B5649E4D4AF74E7DEC) # Zoltan Kochan <z@kochan.io>
@@ -45,6 +45,7 @@ build() {
   cd "$pkgname"
 
   export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export ZSTD_SYS_USE_PKG_CONFIG=1
   export RUSTFLAGS+=" -C link-args=-fuse-ld=mold"
   if [[ $CARCH == "aarch64" ]]; then
     export CFLAGS="${CFLAGS/-march=*([^ ]) }"

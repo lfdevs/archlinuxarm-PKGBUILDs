@@ -25,7 +25,7 @@ url="https://www.mesa3d.org/"
 arch=(aarch64)
 license=("MIT AND BSD-3-Clause AND SGI-B-2.0")
 makedepends=(
-  clang
+  clang-libs
   directx-headers
   expat
   glibc
@@ -63,6 +63,7 @@ makedepends=(
   glslang
   libclc
   meson
+  python-lxml
   python-mako
   python-packaging
   python-ply
@@ -75,6 +76,7 @@ makedepends=(
   valgrind
 
   # html-docs
+  graphviz
   python-sphinx
   python-sphinx-hawkmoth
 )
